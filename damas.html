@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06170f">
+<title>Damas</title>
+<link rel="stylesheet" href="style.css?v=25">
+</head>
+<body class="damas">
+
+<header class="barra">
+  <div class="marca"><a class="voltar" href="index.html" aria-label="Voltar à lista de jogos">‹<span class="t-longo"> Jogos</span></a><h1>Damas</h1></div>
+  <nav class="acoes">
+    <button type="button" id="btn-nivel" aria-label="Mudar o nível do adversário"><span class="t-longo">Nível: </span><b id="nivel-nome">Fácil</b></button>
+    <button type="button" id="btn-regras">Regras</button>
+    <button type="button" id="btn-novo"><span class="t-longo">Novo jogo</span><span class="t-curto">Novo</span></button>
+  </nav>
+</header>
+
+<main class="dm-mesa">
+  <div class="lugar" id="lugar-1"><span class="nome">Duarte</span></div>
+  <div class="dm-tab" id="tab" aria-label="Tabuleiro de damas"></div>
+</main>
+
+<footer class="eu" id="lugar-0">
+  <p class="estado" id="estado" aria-live="polite"></p>
+</footer>
+
+<div class="placar" aria-label="Pontuação">
+  <div class="equipa nos">
+    <span class="rotulo">Noah</span>
+    <span class="pontos"><span id="pontos-0">12</span><small>peças</small></span>
+    <span class="jogos" title="Partidas ganhas"><b id="jogos-0">0</b></span>
+  </div>
+  <span class="sep">–</span>
+  <div class="equipa eles">
+    <span class="rotulo">Duarte</span>
+    <span class="pontos"><span id="pontos-1">12</span><small>peças</small></span>
+    <span class="jogos" title="Partidas ganhas"><b id="jogos-1">0</b></span>
+  </div>
+</div>
+
+<dialog id="dlg-fim"></dialog>
+
+<dialog id="dlg-regras">
+  <h2>Regras das Damas</h2>
+  <ul>
+    <li>Damas clássicas, com as regras usadas em Portugal. Dois jogadores: tu contra o Duarte, jogado pelo computador.</li>
+    <li>Tabuleiro de 8×8 com a casa escura no canto inferior direito. Cada um tem <b>12 peças</b>, nas casas escuras das três primeiras filas. Jogam primeiro as <b>brancas</b>; as cores trocam de partida para partida.</li>
+    <li>O <b>peão</b> anda uma casa na diagonal, sempre <b>para a frente</b>, e também só captura para a frente: salta por cima de uma peça adversária para a casa livre logo a seguir.</li>
+    <li>O peão que acaba a jogada na última fila passa a <b>dama</b> ♛. A dama anda e captura para a frente e para trás, <b>quantas casas quiser</b> na diagonal, e depois de capturar pode parar em qualquer casa livre a seguir à peça.</li>
+    <li><b>Capturar é obrigatório.</b> Se depois de uma captura a mesma peça puder capturar outra, tem de continuar.</li>
+    <li><b>Lei da quantidade</b>: havendo várias capturas possíveis, tens de fazer a que apanha <b>mais peças</b>. <b>Lei da qualidade</b>: em igualdade, a que apanha <b>mais damas</b>.</li>
+    <li>As peças capturadas só saem do tabuleiro no fim da jogada, e nenhuma pode ser saltada duas vezes.</li>
+    <li>Ganha quem capturar todas as peças do adversário ou o deixar <b>sem jogadas</b>.</li>
+    <li><b>Empate</b>: quando cada jogador faz 20 lances seguidos só com damas, sem capturas nem peões movidos; ou quando quem tem três damas contra uma (com uma delas na diagonal maior) não ganha em 12 lances.</li>
+    <li>As peças que podem jogar ficam a brilhar. Toca numa e depois na casa de destino; numa captura múltipla, toca nas casas uma a uma.</li>
+    <li>Ganha o jogo quem chegar primeiro às <b>3 partidas</b>.</li>
+  </ul>
+  <form method="dialog"><button class="principal">Fechar</button></form>
+</dialog>
+
+<script src="fim.js?v=25"></script>
+<script src="damas.js?v=25"></script>
+</body>
+</html>

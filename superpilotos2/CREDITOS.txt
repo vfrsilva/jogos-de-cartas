@@ -1,0 +1,8 @@
+f1.png: o carro de Fórmula 1 («race.glb») do Car Kit 3.1 da Kenney (www.kenney.nl),
+domínio público (Creative Commons Zero, CC0). Desenhado visto de trás, em pixel art,
+em cinco ângulos (−16°, −8°, 0°, 8°, 16°; o ângulo negativo vira o nariz para a direita)
+e nas cores das duas equipas (linha 0 azul, linha 1 rosa). Cada imagem tem 64×44 px.
+
+pecas.png: do mesmo kit, o cone («cone.glb», obstáculo, ao dobro do tamanho), a caixa
+(«box.glb», caixa surpresa) e as peças soltas que saltam dos carros atingidos (pneu, porta,
+spoiler, para-choques, parafuso, porca, chapa), mais um cone pequeno para o que voa.

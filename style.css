@@ -16,6 +16,9 @@
   --contramao: #ff8fb1;
   --downforce: #ffd23f;
   --superpilotos: #6fd3ff;
+  --damas: #f1dcb4;
+  --tanques: #c9dc6a;
+  --jetpack: #9fb4ff;
   --carta-fundo: #fffdf8;
   --tom: var(--ouro);
   --serifa: Georgia, "Times New Roman", serif;
@@ -677,6 +680,9 @@ body.painel {
 .jogo.contramao-t { --tom: var(--contramao); }
 .jogo.downforce-t { --tom: var(--downforce); }
 .jogo.superpilotos-t { --tom: var(--superpilotos); }
+.jogo.damas-t { --tom: var(--damas); }
+.jogo.tanques-t { --tom: var(--tanques); }
+.jogo.jetpack-t { --tom: var(--jetpack); }
 .jogo:hover {
   transform: translateY(-6px);
   border-color: var(--tom);
@@ -1459,4 +1465,161 @@ body.painel {
 @media (max-width: 620px) {
   .veiculos .circuito b { font-size: 15px; }
   .veiculos .circuito small { font-size: 11px; }
+}
+
+/* ---------- Damas (tabuleiro) ---------- */
+.damas { --tom: var(--damas); }
+.damas #btn-nivel b { color: var(--tom); }
+.damas .fim-barra { display: none; }
+.dm-mesa {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 0;
+  padding: 8px 10px 0;
+}
+.dm-tab {
+  --lado: min(100vw - 28px, 100dvh - 262px, 640px);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  flex: none;
+  width: var(--lado);
+  height: var(--lado);
+  border-radius: 6px;
+  outline: 6px solid #3a2415;
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--tom) 60%, transparent), 0 16px 34px rgba(0, 0, 0, .55), 0 0 44px color-mix(in srgb, var(--tom) 18%, transparent);
+  overflow: hidden;
+}
+.dm-casa { position: relative; min-width: 0; padding: 0; border: 0; border-radius: 0; }
+.dm-casa.clara { background: #ecd9b3; }
+.dm-casa.escura { background: #8b5b36; cursor: default; }
+.dm-casa.escura:focus-visible { outline-offset: -3px; z-index: 1; }
+.dm-casa.ultimo { box-shadow: inset 0 0 0 100vmax rgba(242, 201, 76, .34); }
+.dm-casa.alvo { cursor: pointer; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .55); }
+.dm-casa.alvo::after {
+  content: "";
+  position: absolute;
+  inset: 32%;
+  border-radius: 50%;
+  background: #fff3c4;
+  box-shadow: 0 0 14px 4px rgba(242, 201, 76, .8);
+  animation: dm-alvo 1s ease-in-out infinite alternate;
+}
+@keyframes dm-alvo { from { transform: scale(.72); opacity: .7; } }
+
+.dm-pecas { position: absolute; inset: 0; pointer-events: none; }
+.dm-peca {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 12.5%;
+  height: 12.5%;
+  transition: transform .3s cubic-bezier(.3, .1, .3, 1);
+}
+.dm-peca.anda, .dm-peca.escolhida { z-index: 2; }
+.dm-peca i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 78%;
+  height: 78%;
+  border-radius: 50%;
+  font: 400 calc(var(--lado) * 0.052)/1 system-ui, sans-serif;
+  transition: transform .2s, opacity .3s, box-shadow .2s;
+}
+.dm-peca i::before { content: ""; position: absolute; inset: 17%; border-radius: 50%; border: 2px solid rgba(0, 0, 0, .13); }
+.dm-peca.branca i {
+  background: radial-gradient(circle at 35% 28%, #ffffff, #f1e6cf 55%, #cdb88d);
+  box-shadow: 0 3px 0 #9d8a62, 0 6px 8px rgba(0, 0, 0, .5);
+  color: #8a5a00;
+}
+.dm-peca.preta i {
+  background: radial-gradient(circle at 35% 28%, #6a6a72, #2a2a30 55%, #0c0c0f);
+  box-shadow: 0 3px 0 #000, 0 6px 8px rgba(0, 0, 0, .5);
+  color: var(--ouro);
+}
+.dm-peca.preta i::before { border-color: rgba(255, 255, 255, .16); }
+/* A dama é uma peça dupla, com uma coroa. */
+.dm-peca.dama i::after { content: "♛"; position: relative; }
+.dm-peca.dama i::before { border-color: currentColor; opacity: .75; }
+.dm-peca.dama.branca i { box-shadow: 0 3px 0 #9d8a62, 0 4px 0 #6b5b3a, 0 7px 0 #9d8a62, 0 10px 9px rgba(0, 0, 0, .5); }
+.dm-peca.dama.preta i { box-shadow: 0 3px 0 #000, 0 4px 0 #55555c, 0 7px 0 #000, 0 10px 9px rgba(0, 0, 0, .5); }
+.dm-peca.pode i { outline: 3px solid var(--ouro); outline-offset: 1px; animation: dm-pode 1.2s ease-in-out infinite alternate; }
+@keyframes dm-pode { from { outline-color: rgba(242, 201, 76, .35); } }
+.dm-peca.escolhida i { transform: translateY(-7%) scale(1.1); outline: 3px solid #fff; outline-offset: 1px; animation: none; }
+.dm-peca.presa i { opacity: .35; }
+.dm-peca.sai i { transform: scale(.3); opacity: 0; }
+.dm-peca.abana i { animation: dm-abana .35s; }
+@keyframes dm-abana { 25% { transform: translateX(-9%); } 75% { transform: translateX(9%); } }
+.dm-peca.coroada i { animation: dm-coroa .7s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes dm-coroa { 40% { transform: scale(1.35); filter: brightness(1.4); } }
+.dm-pecas.entra .dm-peca i { animation: dm-entra .4s cubic-bezier(.2, 1.3, .4, 1) backwards; }
+@keyframes dm-entra { from { transform: scale(.2); opacity: 0; } }
+
+/* Cartão das damas no painel inicial. */
+.dm-mini { height: 100%; border-radius: 8px; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .45)); transition: transform .2s cubic-bezier(.2, 1.2, .4, 1); }
+.jogo:hover .dm-mini { transform: scale(1.06) rotate(-2deg); }
+
+@media (max-width: 620px) {
+  .dm-mesa { gap: 6px; padding: 6px 8px 0; }
+  .dm-tab { --lado: min(100vw - 20px, 100dvh - 226px); outline-width: 4px; box-shadow: 0 0 0 6px color-mix(in srgb, var(--tom) 60%, transparent), 0 10px 24px rgba(0, 0, 0, .55); }
+  .dm-peca i { width: 82%; height: 82%; }
+  .damas .placar { flex-wrap: nowrap; gap: 6px; }
+  .damas .equipa .pontos { font-size: 24px; }
+  .damas .equipa .pontos small { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-peca, .dm-peca i { transition: none; animation: none !important; }
+}
+
+/* ---------- Tanques ---------- */
+.tanques { --tom: var(--tanques); background: #20281a; }
+.tanques .hud-caixa .tq-arma { font: 700 15px/1.55 system-ui, sans-serif; white-space: nowrap; }
+.tanques .hud-ordem li { gap: 6px; }
+.tanques .hud-ordem li.tq-fora { opacity: .45; text-decoration: line-through; }
+.tq-vida { width: 46px; height: 6px; margin-left: auto; border-radius: 999px; background: rgba(255, 255, 255, .16); overflow: hidden; }
+.tq-vida b { display: block; height: 100%; border-radius: 999px; transition: width .15s linear; }
+.tanques .hud-grande.frase { top: 20%; white-space: normal; width: 90%; text-align: center; text-wrap: balance; }
+.tanques .toques button { width: 58px; height: 58px; }
+.tanques .toques .tq-fogo { border-color: #ffb347; color: #ffb347; margin-right: 6px; }
+.tanques .linha { grid-template-columns: 5.4em 3em 1fr 3em; }
+@media (max-width: 620px) {
+  .tanques .hud-caixa .tq-arma { font-size: 12px; line-height: 1.7; }
+  .tq-vida { width: 34px; height: 5px; }
+  .tanques .toques { padding-inline: 8px; }
+  .tanques .toques div { gap: 7px; }
+  .tanques .toques button { width: 54px; height: 54px; }
+}
+
+/* ---------- Jetpack ---------- */
+.jetpack { --tom: var(--jetpack); background: #0d1030; }
+.jetpack .recinto canvas { cursor: pointer; }
+#dlg-mundos { --tom: var(--jetpack); width: min(560px, calc(100vw - 32px)); }
+.jp-caminho {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: min(34vw, 300px);
+  pointer-events: none;
+}
+.jp-caminho span { font: 700 15px/1 var(--serifa); color: var(--tom); text-shadow: 0 2px 4px rgba(0, 0, 0, .7); white-space: nowrap; }
+.jp-caminho i { width: 100%; height: 8px; border: 1px solid color-mix(in srgb, var(--tom) 45%, transparent); border-radius: 999px; background: rgba(6, 18, 10, .72); overflow: hidden; }
+.jp-caminho b { display: block; width: 0; height: 100%; border-radius: 999px; background: var(--tom); transition: width .2s linear; }
+.jetpack .hud-grande.frase { top: 24%; white-space: normal; width: 90%; text-align: center; text-wrap: balance; }
+.jetpack .linha { grid-template-columns: 4.4em 1.6em 1fr 4.2em; }
+@media (max-width: 620px) {
+  .jp-caminho { top: 8px; width: 30vw; }
+  .jp-caminho span { font-size: 11px; }
+  .jp-caminho i { height: 6px; }
 }
