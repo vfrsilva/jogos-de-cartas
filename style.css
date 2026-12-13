@@ -19,6 +19,7 @@
   --damas: #f1dcb4;
   --tanques: #c9dc6a;
   --jetpack: #9fb4ff;
+  --sudoku: #8fe3c8;
   --carta-fundo: #fffdf8;
   --tom: var(--ouro);
   --serifa: Georgia, "Times New Roman", serif;
@@ -1622,4 +1623,128 @@ body.painel {
   .jp-caminho { top: 8px; width: 30vw; }
   .jp-caminho span { font-size: 11px; }
   .jp-caminho i { height: 6px; }
+}
+
+/* ---------- Sudoku (tabuleiro) ---------- */
+.sudoku { --tom: var(--sudoku); }
+.sudoku #btn-nivel b { color: var(--tom); }
+.jogo.sudoku-t { --tom: var(--sudoku); }
+.sd-mesa { display: grid; place-items: center; min-height: 0; padding: 10px 10px 0; }
+.sd-tab {
+  --lado: min(100vw - 28px, 100dvh - 290px, 600px);
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  width: var(--lado);
+  height: var(--lado);
+  border-radius: 10px;
+  background: #f6f1e4;
+  outline: 3px solid #1d2b24;
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--tom) 55%, transparent), 0 16px 34px rgba(0, 0, 0, .55), 0 0 44px color-mix(in srgb, var(--tom) 20%, transparent);
+  overflow: hidden;
+}
+.sd-casa {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid #c8c0ad;
+  border-bottom: 1px solid #c8c0ad;
+  border-radius: 0;
+  background: transparent;
+  color: #1f6fd1;
+  font: 600 calc(var(--lado) * 0.062)/1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  transition: background-color .12s;
+}
+.sd-casa:nth-child(9n) { border-right: 0; }
+.sd-casa:nth-child(n + 73) { border-bottom: 0; }
+.sd-casa.sd-dir { border-right: 3px solid #1d2b24; }
+.sd-casa.sd-baixo-c { border-bottom: 3px solid #1d2b24; }
+.sd-casa.sd-fixa { color: #1d2b24; font-weight: 800; background: rgba(160, 120, 30, .1); }
+.sd-casa.sd-ajuda { color: #1c9a6c; }
+.sd-casa.sd-linha { background: #e3eee7; }
+.sd-casa.sd-fixa.sd-linha { background: #d9e2d4; }
+.sd-casa.sd-igual { background: #ffe9a8; }
+.sd-casa.sd-sel { background: #9fd8f7; box-shadow: inset 0 0 0 3px #1f6fd1; }
+.sd-casa.sd-sel.sd-fixa { background: #ffd970; box-shadow: inset 0 0 0 3px #a0781e; }
+.sd-casa:focus-visible { outline: none; }
+.sd-casa.sd-entra { animation: sd-entra .35s cubic-bezier(.2, 1.5, .4, 1); }
+@keyframes sd-entra { from { transform: scale(.4); opacity: 0; } }
+.sd-tab.sd-entra .sd-casa.sd-fixa { animation: sd-entra .4s cubic-bezier(.2, 1.3, .4, 1) backwards; }
+.sd-tab.sd-festa .sd-casa { animation: sd-festa .9s ease-in-out; }
+.sd-tab.sd-festa .sd-casa:nth-child(3n) { animation-delay: .1s; }
+.sd-tab.sd-festa .sd-casa:nth-child(3n + 1) { animation-delay: .2s; }
+@keyframes sd-festa { 50% { background: #ffe9a8; transform: scale(1.12); } }
+@media (hover: hover) { .sd-casa:not(.sd-sel):hover { background: #d4ecf9; } }
+
+/* Lista dos números possíveis, no fundo. */
+.sd-baixo { padding-bottom: 8px; }
+.sd-baixo .estado { margin: 8px 0 6px; font-size: 15px; color: var(--texto-suave); }
+.sd-numeros {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 62px;
+  max-width: 100%;
+}
+.sd-num, .sd-acao {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 62px;
+  padding: 0;
+  border: 1.5px solid color-mix(in srgb, var(--tom) 60%, transparent);
+  border-radius: 14px;
+  background: radial-gradient(ellipse 90% 60% at 50% 0%, color-mix(in srgb, var(--tom) 28%, transparent), transparent 80%), var(--painel);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .4);
+  color: var(--texto);
+  font: 700 30px/1 var(--serifa);
+  animation: sd-sobe .25s cubic-bezier(.2, 1.3, .4, 1) backwards;
+  transition: transform .12s, background-color .12s;
+}
+.sd-num:nth-child(2) { animation-delay: .02s; }
+.sd-num:nth-child(3) { animation-delay: .04s; }
+.sd-num:nth-child(4) { animation-delay: .06s; }
+.sd-num:nth-child(5) { animation-delay: .08s; }
+.sd-num:nth-child(n + 6) { animation-delay: .1s; }
+@keyframes sd-sobe { from { transform: translateY(40%); opacity: 0; } }
+.sd-num.sd-atual { border-color: #fff; background: color-mix(in srgb, var(--tom) 40%, var(--painel)); }
+.sd-acao { gap: 2px; align-content: center; font: 22px/1 system-ui, sans-serif; border-color: var(--linha); }
+.sd-acao small { font-size: 11px; color: var(--texto-suave); }
+.sd-num:active, .sd-acao:active { transform: scale(.92); }
+@media (hover: hover) { .sd-num:hover, .sd-acao:hover { transform: translateY(-3px); border-color: var(--tom); } }
+
+.sd-placar { gap: 6px 28px; }
+.sd-dado { display: flex; flex-direction: column; align-items: center; color: var(--tom); }
+.sd-dado small { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--texto-suave); }
+.sd-dado b { font: 700 26px/1.1 var(--serifa); font-variant-numeric: tabular-nums; }
+.sd-dado i { font: 600 14px/1 system-ui, sans-serif; font-style: normal; color: var(--texto-suave); }
+#dlg-nivel { --tom: var(--sudoku); width: min(520px, calc(100vw - 32px)); }
+#dlg-nivel .circuito.atual { border-color: var(--tom); }
+.sd-estrelas { flex: none; width: 74px; font-size: 20px; color: var(--ouro); text-align: center; letter-spacing: 1px; }
+.sudoku .fim-barra { display: none; }
+
+/* Cartão do sudoku no painel inicial. */
+.sd-mini { height: 100%; border-radius: 8px; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .45)); transition: transform .2s cubic-bezier(.2, 1.2, .4, 1); }
+.jogo:hover .sd-mini { transform: scale(1.06) rotate(2deg); }
+
+@media (max-width: 620px) {
+  .sd-mesa { padding: 6px 6px 0; }
+  .sd-tab { --lado: min(100vw - 20px, 100dvh - 262px); box-shadow: 0 0 0 5px color-mix(in srgb, var(--tom) 55%, transparent), 0 10px 24px rgba(0, 0, 0, .55); }
+  .sd-baixo { padding: 0 6px 6px; }
+  .sd-baixo .estado { margin: 6px 0 4px; font-size: 13px; }
+  .sd-baixo { align-items: stretch; }
+  .sd-baixo .estado { align-self: center; }
+  .sd-numeros { gap: 5px; min-height: 52px; flex-wrap: nowrap; width: 100%; }
+  .sd-num, .sd-acao { flex: 0 1 48px; width: auto; min-width: 0; height: 52px; border-radius: 11px; font-size: 26px; }
+  .sd-acao { font-size: 18px; }
+  .sd-acao small { font-size: 9px; }
+  .sd-placar { gap: 4px 22px; padding: 5px 18px 7px; }
+  .sd-dado small { font-size: 10px; }
+  .sd-dado b { font-size: 21px; }
+  .sd-estrelas { width: 54px; font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sd-casa, .sd-num, .sd-acao { animation: none !important; transition: none; }
 }

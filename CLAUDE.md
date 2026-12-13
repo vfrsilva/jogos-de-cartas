@@ -1,6 +1,6 @@
 # Jogos
 
-Web app estática com jogos de cartas portugueses (Sueca, Bisca dos Três, Copas, Peixinho, Blackjack), o Cinquillo com baralha espanhola, jogos de tabuleiro (Damas) e jogos de ação e desporto (Rally, Contramão, Downforce, Super Pilotos by Noah, Tanques, Jetpack).
+Web app estática com jogos de cartas portugueses (Sueca, Bisca dos Três, Copas, Peixinho, Blackjack), o Cinquillo com baralha espanhola, jogos de tabuleiro (Damas, Sudoku) e jogos de ação e desporto (Rally, Contramão, Downforce, Super Pilotos by Noah, Tanques, Jetpack).
 Publicada em https://vfrsilva.github.io/jogos-de-cartas/ (GitHub Pages, repositório `vfrsilva/jogos-de-cartas`, ramo `main`, raiz).
 
 ## Princípios
@@ -26,6 +26,7 @@ Publicada em https://vfrsilva.github.io/jogos-de-cartas/ (GitHub Pages, reposit�
 | `superpilotos.html` / `superpilotos.js` | Super Pilotos by Noah: cópia do Downforce com 12 pilotos em duas equipas, obstáculos, lasers e gasolina. Só usa `fim.js`. |
 | `superpilotos2.html` / `superpilotos2.js` | Super Pilotos 2: cópia do Super Pilotos com os carros em pixel art (`superpilotos2/f1.png`). Só usa `fim.js`. |
 | `damas.html` / `damas.js` | Damas clássicas (regras portuguesas) contra o Duarte. Não usa `cartas.js`; só `fim.js`. |
+| `sudoku.html` / `sudoku.js` | Sudoku 9×9 com três níveis e lista dos números possíveis. Só usa `fim.js`. |
 | `tanques.html` / `tanques.js` | Tanques: batalha de tanques 2 contra 2 vista de cima, em `<canvas>`, com armas especiais em caixas. Só usa `fim.js`. |
 | `jetpack.html` / `jetpack.js` | Jetpack: atravessar grutas a voar com um só botão, vista de lado em `<canvas>`. Só usa `fim.js`. |
 | `comando.js` | Comando de jogos (Gamepad API) para o Rally, o Contramão, o Downforce, os Super Pilotos, os Tanques e o Jetpack: transforma o comando em eventos de teclado (setas e espaço). Carrega-se depois do script do jogo; os botões de cada jogo vêm de `<body data-comando="…">`. Suporta X-input e D-input (cruzeta em botões, num eixo «hat» ou em dois eixos). |
@@ -134,6 +135,14 @@ A IA usa só informação que um jogador atento teria (cartas jogadas, perguntas
 - **Interface**: as peças são elementos numa camada por cima da grelha, posicionados com `transform` (a animação é a transição); classes com prefixo `dm-`. O jogador vê sempre as suas peças em baixo: com as pretas, `vista()` roda o tabuleiro meia volta. Numa captura múltipla toca-se casa a casa (`sel.caminho`); tocar numa peça que não pode jogar explica a regra (`explicar`).
 - As cores trocam de partida para partida; ganha o jogo quem chega a 3 partidas. Tudo guardado em `localStorage` (`damas-v1`: resultado, nível e a partida a meio). `damas.html?demo=N` adianta N lances.
 
+## Sudoku (tabuleiro)
+
+- Pedido pelo utilizador: níveis Fácil, Médio e Difícil, e **ao escolher uma casa vazia aparece em baixo a lista dos números que lá cabem** (`#numeros`, só os que não repetem na fila, coluna ou quadrado). Estado no global `U`; casas 0–80 (fila × 9 + coluna), 0 = vazia.
+- **Gerador** (`gerar(nivel)`): grelha cheia ao acaso e depois tira casas por ordem aleatória enquanto a solução for **única** (`contarSolucoes`). `NIVEIS`: Fácil 40 pistas e Médio 31, ambos resolúveis só com «casa com um só número» e «número com uma só casa» (`resolveSimples`); Difícil ~24 pistas e tem de precisar de mais do que isso. Demora poucos milissegundos.
+- `escrever(c, n)` só aceita números possíveis (um número pode caber e estar errado; não se marcam erros). `ajudar(c)` põe o número certo (na casa escolhida, ou na primeira errada/vazia) e conta em `U.pistasUsadas`; só sem ajudas o tempo conta para o recorde.
+- Classes com prefixo `sd-`. Teclado: setas, algarismos, Backspace, Esc. O relógio para com a página escondida ou um diálogo aberto.
+- Partida a meio e melhor tempo por nível em `localStorage` (`sudoku-v1`: `partida`, `melhor`). `sudoku.html?demo=N&nivel=L&sel=C` preenche N casas certas e escolhe a casa C, para capturas.
+
 ## Tanques (ação e desporto)
 
 - Pedido pelo utilizador: batalha 2 contra 2 vista de cima. Estado no global `T`; motor a passo fixo (`DT` = 1/60 s) com `passo(cmd)`, `cmd = { roda, anda, fogo }`. Simula-se em Node com `novaPartida({ humano: false })` (chamar `novaRonda()` quando `T.fimRonda` e a partida ainda não acabou).
@@ -165,7 +174,7 @@ A IA usa só informação que um jogador atento teria (cartas jogadas, perguntas
 - **Telemóvel** (`max-width: 620px`): barra do topo numa linha com textos curtos (`.t-curto`/`.t-longo`), cartas maiores e mão em grelha com **duas filas quando há mais de 6 cartas** (o número de colunas vem de regras `:has(> :last-child:nth-child(n))`).
 - As cartas escurecidas usam `filter`, que cria contexto de empilhamento: por isso todas as cartas da mão têm `position: relative` e as jogáveis `z-index: 1` (em telemóvel sem `z-index`, para a fila de cima não tapar a de baixo).
 - Efeitos de `:hover` ficam dentro de `@media (hover: hover)`, para não ficarem presos depois de um toque.
-- Resultados em curso guardados em `localStorage` (`sueca-v1`, `bisca-v1`, `copas-v1`, `cinquillo-v1`, `damas-v1`); o Peixinho não guarda nada.
+- Resultados em curso guardados em `localStorage` (`sueca-v1`, `bisca-v1`, `copas-v1`, `cinquillo-v1`, `damas-v1`, `sudoku-v1`); o Peixinho não guarda nada.
 - **Nomes de classes**: o `style.css` é único e partilhado, por isso uma classe nova pode colidir com uma antiga sem dar por isso (`.ultima` do diálogo da última vaza deu margem a uma casa do tabuleiro do Cinquillo). Antes de criar uma classe genérica, procurar o nome no `style.css`.
 - `classList.toggle(nome, valor)` com `valor` `undefined` alterna a classe em vez de a tirar: passar sempre um booleano (`Boolean(...)`).
 
@@ -182,5 +191,5 @@ Não há testes automáticos. Antes de dar uma alteração por feita:
 ## Publicar
 
 - Só fazer `git commit` e `git push` quando o utilizador pedir. O site atualiza-se sozinho um a dois minutos depois do push.
-- O GitHub Pages manda os browsers guardarem os ficheiros 10 minutos. **Sempre que mudar CSS ou JS, subir o número de versão** em todas as ligações (`style.css?v=N`, `*.js?v=N`) de todos os ficheiros HTML; a versão atual é `v=25`.
+- O GitHub Pages manda os browsers guardarem os ficheiros 10 minutos. **Sempre que mudar CSS ou JS, subir o número de versão** em todas as ligações (`style.css?v=N`, `*.js?v=N`) de todos os ficheiros HTML; a versão atual é `v=26`.
 - Os commits usam o email `noreply` do GitHub (configuração local do repositório), para não expor o email pessoal.
