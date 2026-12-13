@@ -17,20 +17,23 @@ const SEG_NIVEL = 10;     // segundos de jogo entre metas; cada meta é um níve
 const METROS_PASSO = 10;  // metros percorridos em cada passo: o objetivo do jogo é fazer mais metros
 const AO_LADO = 0.25;     // fração do passo em que um carro que chegou à nossa fila ainda está ao nosso lado
 const TIPOS = 3;          // feitios de carro (só para o desenho)
-const LASERS = 3;         // disparos de laser por jogo
+const LASERS = 3;         // disparos de laser que se podem ter guardados (começa-se com todos)
 // Combustível (0–100): gasta-se a cada passo e recarrega na faixa de abastecimento, uma faixa
 // extra que aparece de vez em quando à esquerda (faixa -1) ou à direita (faixa 3) da estrada.
 const CONSUMO = 0.5;      // gasto por passo
 const CARGA = 5;          // recarga por passo na faixa de abastecimento
 const COMP_DESVIO = 16;   // comprimento da faixa de abastecimento, em passos
+// Na faixa de abastecimento os lasers também voltam, aos poucos: para recuperar os 3 é preciso
+// fazer pelo menos 85 % da faixa.
+const CARGA_LASER = LASERS / (0.85 * COMP_DESVIO); // lasers recuperados por passo
 
 /** Estado do jogo. carros: { faixa, passo, tipo, cor }. Um carro no passo 0 está ao lado do jogador. */
 const D = { faixa: 1, faixas: 3, lasers: LASERS, carros: [], pontos: 0, vidas: VIDAS, nivel: 1, tempo: 0, ticks: 0, descanso: 0, livres: [0, 1, 2], fim: false,
-  combustivel: 100, desvio: null, proxDesvio: 0, meta: null }; // meta: { passo, faixas } — linha de meta a aproximar-se e faixas que a estrada tem depois dela // desvio: { lado: -1|1, de, ate } em passos até ao jogador
+  combustivel: 100, cargaLaser: 0, desvio: null, proxDesvio: 0, meta: null }; // meta: { passo, faixas } — linha de meta a aproximar-se e faixas que a estrada tem depois dela // desvio: { lado: -1|1, de, ate } em passos até ao jogador
 
 function novoJogo() {
   Object.assign(D, { faixa: 1, faixas: 3, lasers: LASERS, carros: [], pontos: 0, vidas: VIDAS, nivel: 1, tempo: 0, ticks: 0, descanso: 1, livres: [0, 1, 2], fim: false,
-    combustivel: 100, desvio: null, proxDesvio: 40, meta: null });
+    combustivel: 100, cargaLaser: 0, desvio: null, proxDesvio: 40, meta: null });
   // A estrada já começa com carros ao longe, para não se esperar pela primeira fila.
   for (let p = PASSOS % 2 ? 9 : 8; p <= PASSOS; p += 2) novaFila(p);
   return D;
@@ -132,6 +135,12 @@ function avancar() {
     D.combustivel = 50;
     return { choque: false, seco: true, meta, evitados: 0 };
   }
+  // Os lasers gastos voltam um a um enquanto se abastece (D.cargaLaser é a fração do próximo).
+  if (aCarregar && D.lasers < LASERS) {
+    D.cargaLaser += CARGA_LASER;
+    if (D.cargaLaser >= 1) { D.cargaLaser -= 1; D.lasers++; }
+  }
+  if (D.lasers >= LASERS) D.cargaLaser = 0;
   const antes = D.carros.length;
   D.carros = D.carros.filter((c) => c.passo >= 0);
   evitados = antes - D.carros.length;
@@ -167,8 +176,24 @@ function disparar() {
   return alvo;
 }
 
+/** Atalho: salta para o nível dado. A estrada fica vazia e já com as faixas desse nível; os metros,
+    as vidas, os lasers e o combustível ficam como estavam. */
+function irParaNivel(n) {
+  if (D.fim) return;
+  // A faixa de abastecimento, se houver, continua lá, encostada à estrada nova; quem ia nela fica nela.
+  const dentro = !!D.desvio && D.faixa === faixaDoDesvio();
+  D.nivel = n;
+  D.tempo = (n - 1) * SEG_NIVEL;
+  D.faixas = faixasDoNivel(n);
+  D.faixa = dentro ? faixaDoDesvio() : Math.max(0, Math.min(D.faixas - 1, D.faixa));
+  D.meta = null;
+  D.carros = [];
+  D.livres = serie(6);
+  D.descanso = 2;
+}
+
 if (typeof module !== 'undefined') {
-  module.exports = { D, faixasDoNivel, PASSOS, VIDAS, SEG_NIVEL, AO_LADO, METROS_PASSO, metros, LASERS, CONSUMO, CARGA, COMP_DESVIO, desvioAberto, disparar, novoJogo, avancar, mover, intervalo };
+  module.exports = { D, irParaNivel, faixasDoNivel, PASSOS, VIDAS, SEG_NIVEL, AO_LADO, METROS_PASSO, metros, LASERS, CONSUMO, CARGA, CARGA_LASER, COMP_DESVIO, desvioAberto, disparar, novoJogo, avancar, mover, intervalo };
 }
 
 // ====================================================================
@@ -213,6 +238,11 @@ if (typeof document !== 'undefined') (() => {
   };
   let veiculoAtual = VEICULOS[guardado().veiculo] ? guardado().veiculo : 'carro';
   let inclinacao = 0;      // inclinação desenhada do nosso veículo (rad)
+  // Câmara: as setas para cima e para baixo aproximam-na e afastam-na (só muda o desenho).
+  const ZOOM_MIN = 0.6, ZOOM_MAX = 1.6, ZOOM_PASSO = 0.05;
+  const limitarZoom = (z) => Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Number(z) || 1));
+  let zoomAlvo = limitarZoom(guardado().zoom); // o que o jogador escolheu
+  let zoom = zoomAlvo;                         // o que está desenhado (desliza até zoomAlvo)
 
   function medir() {
     const caixa = tela.parentElement.getBoundingClientRect();
@@ -229,8 +259,11 @@ if (typeof document !== 'undefined') (() => {
     // A vista mostra a estrada toda: as faixas que houver (nVista) mais a de abastecimento.
     // Posições na estrada medem-se em faixas: u = 0 é o meio da faixa 0, u = 1 o da faixa 1, etc.
     const esq = -0.5 - (ladoVista < 0 ? abre : 0), dir = nVista - 0.5 + (ladoVista > 0 ? abre : 0);
-    const faixa = Math.min((W * 0.93) / (dir - esq), (yJog - yHor) * 0.62, 230);
-    return { yHor, yJog, faixa, cx: W / 2, cv: (esq + dir) / 2 };
+    const faixa = Math.min((W * 0.93) / (dir - esq), (yJog - yHor) * 0.62, 230) * zoom;
+    // Com a câmara perto a estrada pode não caber: aí a vista segue o carro, sem passar das bermas.
+    const meia = (W * 0.93) / 2 / faixa; // metade da largura visível, em faixas
+    const cv = (dir - esq) / 2 <= meia ? (esq + dir) / 2 : Math.max(esq + meia, Math.min(dir - meia, xCarro));
+    return { yHor, yJog, faixa, cx: W / 2, cv };
   };
   const escala = (z) => 1 / (1 + K * z);                      // z = distância em passos (0 = fila do jogador)
   const yDe = (g, z) => g.yHor + (g.yJog - g.yHor) * escala(z);
@@ -873,6 +906,7 @@ if (typeof document !== 'undefined') (() => {
     atualizarMotor(!!parado);
     if (D.desvio) ladoVista = D.desvio.lado;
     abre += ((D.desvio ? 1 : 0) - abre) * Math.min(1, dt / 260);
+    zoom += (zoomAlvo - zoom) * Math.min(1, dt / 120);
     // A vista alarga logo que aparece ao fundo uma meta que traz mais faixas.
     nVista += ((D.meta ? Math.max(D.meta.faixas, D.faixas) : D.faixas) - nVista) * Math.min(1, dt / 500);
     desenhar();
@@ -880,9 +914,24 @@ if (typeof document !== 'undefined') (() => {
   }
 
   // ---------- Comandos: setas (ou A/D), toque em cada metade do ecrã, ou os botões ----------
-  // Esquerda/direita mudam de faixa; espaço dispara o laser.
+  // Esquerda/direita mudam de faixa; espaço dispara o laser; cima/baixo aproximam e afastam a câmara.
   const MAPA = { ArrowLeft: -1, ArrowRight: 1, a: -1, d: 1 };
+  const CAMARA = { ArrowUp: 1, ArrowDown: -1 };
   addEventListener('keydown', (e) => {
+    // (Só o teclado: as setas que o comando simula não contam, para a alavanca não mexer na câmara.)
+    // Atalho: a tecla 1 salta para o nível 10.
+    if (e.key === '1' && !e.repeat && estado === 'jogo' && !document.querySelector('dialog[open]')) {
+      e.preventDefault();
+      irParaNivel(10);
+      grande(`Nível ${D.nivel}!`); avisoAte = performance.now() + 1300; efeito('nivel');
+      return;
+    }
+    if (CAMARA[e.key] && e.isTrusted && !document.querySelector('dialog[open]')) {
+      e.preventDefault();
+      zoomAlvo = limitarZoom(zoomAlvo + CAMARA[e.key] * ZOOM_PASSO);
+      guardar({ zoom: zoomAlvo });
+      return;
+    }
     const dir = MAPA[e.key] ?? MAPA[e.key.toLowerCase()];
     const tiro = e.key === ' ' || e.code === 'Space';
     if ((!dir && !tiro) || document.querySelector('dialog[open]')) return;
@@ -926,7 +975,7 @@ if (typeof document !== 'undefined') (() => {
   requestAnimationFrame(quadro);
 
   // ?demo=1 põe o piloto automático a jogar; &t=N adianta N passos (para capturas de ecrã);
-  // &v=mota|monstro|carro escolhe o veículo e &inc=R fixa a inclinação.
+  // &v=mota|monstro|carro escolhe o veículo, &inc=R fixa a inclinação e &zoom=Z a câmara.
   const args = new URLSearchParams(location.search);
   demo = args.has('demo');
   if (!demo) abrirVeiculos();
@@ -938,6 +987,7 @@ if (typeof document !== 'undefined') (() => {
     acum = intervalo() * 0.5;
     if (args.has('nivel')) { D.nivel = Number(args.get('nivel')) || 1; D.tempo = (D.nivel - 1) * SEG_NIVEL; D.faixas = nVista = faixasDoNivel(D.nivel); D.carros = []; D.livres = serie(6); for (let k = 0; k < 14; k++) { pilotoDemo(); avancar(); } }
     if (args.has('desvio')) { const lado = Number(args.get('desvio')) < 0 ? -1 : 1; D.desvio = { lado, de: -3, ate: 7 }; D.faixa = xCarro = lado < 0 ? -1 : D.faixas; D.combustivel = 38; abre = 1; ladoVista = lado; }
+    if (args.has('zoom')) zoom = zoomAlvo = limitarZoom(args.get('zoom'));
     if (args.has('inc')) { VEICULOS[veiculoAtual].inclina = [0, 0]; inclinacao = Number(args.get('inc')); xCarro = D.faixa - 0.4; VEICULOS[veiculoAtual].desliza = 1e9; }
     if (args.has('meta')) D.meta = { passo: Number(args.get('meta')) || 2, faixas: faixasDoNivel(D.nivel + 1) };
     if (args.has('laser')) { const a = D.carros.find((c) => c.passo >= 2); if (a) { D.faixa = a.faixa; xCarro = a.faixa; laser(); raio.t = 90; } }

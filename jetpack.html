@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06170f">
+<title>Jetpack</title>
+<link rel="stylesheet" href="style.css?v=27">
+</head>
+<body class="jetpack" data-comando="jetpack">
+
+<header class="barra">
+  <div class="marca"><a class="voltar" href="index.html" aria-label="Voltar à lista de jogos">‹<span class="t-longo"> Jogos</span></a><h1>Jetpack</h1></div>
+  <nav class="acoes">
+    <button type="button" id="btn-regras">Regras</button>
+    <button type="button" id="btn-mundo"><span class="t-longo">Gruta</span><span class="t-curto">🗺</span></button>
+    <button type="button" id="btn-som" aria-label="Desligar o som">🔊</button>
+    <button type="button" id="btn-novo"><span class="t-longo">Recomeçar</span><span class="t-curto">Novo</span></button>
+  </nav>
+</header>
+
+<main class="recinto">
+  <canvas id="tela" aria-label="Gruta vista de lado, com um explorador de jetpack"></canvas>
+
+  <div class="hud" aria-live="off">
+    <div class="hud-caixa"><span>Vidas</span><b class="vidas" id="hud-vidas"></b></div>
+    <div class="hud-caixa"><span>Gemas</span><b id="hud-gemas">0</b></div>
+  </div>
+  <div class="hud hud-direita">
+    <div class="hud-caixa"><span>Tempo</span><b id="hud-tempo">0:00.0</b></div>
+  </div>
+  <div class="jp-caminho" aria-label="Caminho feito"><span id="jp-mundo"></span><i><b id="jp-feito"></b></i></div>
+  <div class="hud-grande" id="hud-grande" aria-live="polite"></div>
+</main>
+
+<dialog id="dlg-fim"></dialog>
+
+<dialog id="dlg-mundos">
+  <h2>Escolhe a gruta</h2>
+  <div class="circuitos" id="mundos"></div>
+  <p class="creditos">Carrega no espaço (ou toca no ecrã) para ligar o jetpack; larga para descer.</p>
+</dialog>
+
+<dialog id="dlg-regras">
+  <h2>Regras do Jetpack</h2>
+  <ul>
+    <li>És um explorador com um <b>jetpack</b> às costas e tens de <b>atravessar a gruta</b> até à placa da <b>saída</b>.</li>
+    <li>Joga-se só com um botão: a <b>barra de espaços</b> (ou um toque no ecrã). Enquanto carregas, o jetpack empurra-te <b>para cima e para a frente</b>.</li>
+    <li>Quando largas, a <b>gravidade</b> puxa-te para baixo e vais <b>perdendo velocidade</b> para a frente.</li>
+    <li>Perdes uma vida se tocares no <b>teto</b> ou no <b>chão</b> da gruta, nos <b>espinhos</b>, nos <b>lagos</b> (de lava ou de água gelada) ou nos <b>morcegos</b>, que sobem e descem sempre no mesmo sítio.</li>
+    <li>Pelo caminho há <b>lanternas</b>. Quando perdes uma vida, voltas à última lanterna por onde passaste.</li>
+    <li>Tens <b>3 vidas</b> por gruta. As <b>gemas</b> são para apanhar: tenta levá-las todas.</li>
+    <li>Há <b>três grutas</b>, cada uma mais difícil, e o jogo guarda o teu melhor tempo em cada uma.</li>
+  </ul>
+  <form method="dialog"><button class="principal">Fechar</button></form>
+</dialog>
+
+<script src="fim.js?v=27"></script>
+<script src="jetpack.js?v=27"></script>
+<script src="comando.js?v=27"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06170f">
+<title>Tanques</title>
+<link rel="stylesheet" href="style.css?v=27">
+</head>
+<body class="tanques" data-comando="tanques">
+
+<header class="barra">
+  <div class="marca"><a class="voltar" href="index.html" aria-label="Voltar à lista de jogos">‹<span class="t-longo"> Jogos</span></a><h1>Tanques</h1></div>
+  <nav class="acoes">
+    <button type="button" id="btn-regras">Regras</button>
+    <button type="button" id="btn-som" aria-label="Desligar o som">🔊</button>
+    <button type="button" id="btn-novo"><span class="t-longo">Recomeçar</span><span class="t-curto">Novo</span></button>
+  </nav>
+</header>
+
+<main class="recinto">
+  <canvas id="tela" aria-label="Campo de batalha visto de cima, com quatro tanques"></canvas>
+
+  <div class="hud" aria-live="off">
+    <div class="hud-caixa"><span>Rondas</span><b id="hud-rondas">0 – 0</b></div>
+    <div class="hud-caixa"><span>Arma</span><b class="tq-arma" id="hud-arma">Míssil</b></div>
+  </div>
+  <ol class="hud-ordem" id="hud-tanques" aria-label="Vida de cada tanque"></ol>
+  <div class="hud-grande" id="hud-grande" aria-live="polite"></div>
+
+  <div class="toques" aria-label="Comandos">
+    <div>
+      <button type="button" data-tecla="esq" aria-label="Rodar para a esquerda">◀</button>
+      <button type="button" data-tecla="dir" aria-label="Rodar para a direita">▶</button>
+    </div>
+    <div>
+      <button type="button" class="tq-fogo" data-tecla="fogo" aria-label="Disparar">✹</button>
+      <button type="button" data-tecla="baixo" aria-label="Andar para trás">▼</button>
+      <button type="button" data-tecla="cima" aria-label="Andar para a frente">▲</button>
+    </div>
+  </div>
+</main>
+
+<dialog id="dlg-fim"></dialog>
+
+<dialog id="dlg-regras">
+  <h2>Regras dos Tanques</h2>
+  <ul>
+    <li>Batalha de <b>2 contra 2</b>: tu e o <b>Duarte</b> (tanques azuis, à esquerda) contra a <b>Isabel</b> e a <b>Madalena</b> (tanques rosa, à direita). O teu tanque é o que tem escrito <b>TU</b>.</li>
+    <li>A <b>seta para a esquerda</b> e a <b>seta para a direita</b> rodam o tanque no mesmo sítio, e é assim que se aponta o canhão. A <b>seta para cima</b> anda para a frente e a <b>seta para baixo</b> anda para trás.</li>
+    <li>A <b>barra de espaços</b> dispara. A arma básica são <b>mísseis</b> que vão sempre em frente e nunca acabam. Os tiros rebentam nos muros e passam pelos colegas de equipa sem os ferir.</li>
+    <li>No campo aparecem <b>caixas amarelas</b> com <b>armas especiais</b>; passa por cima para apanhar. Enquanto tiveres munição, é essa arma que dispara:
+      <b>Triplo</b> (três mísseis em leque), <b>Ricochete</b> (ressalta nos muros), <b>Teleguiado</b> (persegue o inimigo mais próximo) e <b>Minas</b> (ficam no chão atrás de ti e rebentam quando um inimigo lhes passa por cima).</li>
+    <li>Cada tanque tem uma <b>barra de vida</b>. Um tanque destruído fica de fora até ao fim da ronda.</li>
+    <li>Ganha a <b>ronda</b> a equipa que destruir os dois tanques da outra. Ganha o <b>jogo</b> a primeira equipa a chegar a <b>3 rondas</b>. O campo muda de ronda para ronda.</li>
+    <li>Se uma ronda se arrastar muito, entra a <b>morte súbita</b>: todos os tanques vão perdendo vida aos poucos.</li>
+    <li>No telemóvel há botões no ecrã; também podes jogar com um comando (a alavanca ou a cruzeta movem o tanque, qualquer botão dispara).</li>
+  </ul>
+  <form method="dialog"><button class="principal">Fechar</button></form>
+</dialog>
+
+<script src="fim.js?v=27"></script>
+<script src="tanques.js?v=27"></script>
+<script src="comando.js?v=27"></script>
+</body>
+</html>

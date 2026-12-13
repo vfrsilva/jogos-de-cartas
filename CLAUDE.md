@@ -1,6 +1,6 @@
 # Jogos
 
-Web app estática com jogos de cartas portugueses (Sueca, Bisca dos Três, Copas, Peixinho, Blackjack), o Cinquillo com baralha espanhola, jogos de ação e desporto (Rally, Contramão, Downforce, Super Pilotos by Noah) e o quebra-cabeças Torniquete.
+Web app estática com jogos de cartas portugueses (Sueca, Bisca dos Três, Copas, Peixinho, Blackjack), o Cinquillo com baralha espanhola, jogos de tabuleiro (Damas, Sudoku), jogos de ação e desporto (Rally, Contramão, Downforce, Super Pilotos by Noah, Tanques, Jetpack) e o quebra-cabeças Torniquete.
 Publicada em https://vfrsilva.github.io/jogos-de-cartas/ (GitHub Pages, repositório `vfrsilva/jogos-de-cartas`, ramo `main`, raiz).
 
 ## Princípios
@@ -24,7 +24,12 @@ Publicada em https://vfrsilva.github.io/jogos-de-cartas/ (GitHub Pages, reposit�
 | `downforce.html` / `downforce.js` | Downforce: corrida em circuito fechado com a estrada em perspetiva do Contramão. Só usa `fim.js`. |
 | `superpilotos.html` / `superpilotos.js` | Super Pilotos by Noah: cópia do Downforce com 12 pilotos em duas equipas, obstáculos, lasers e gasolina. Só usa `fim.js`. |
 | `torniquete.html` / `torniquete.js` | Torniquete: quebra-cabeças numa grelha em `<canvas>` (caixas, lagos, torniquetes). Só usa `fim.js`. |
-| `comando.js` | Comando de jogos (Gamepad API) para o Rally, o Contramão, o Downforce, os Super Pilotos e o Torniquete: transforma o comando em eventos de teclado (setas e espaço). Carrega-se depois do script do jogo; os botões de cada jogo vêm de `<body data-comando="…">`. Suporta X-input e D-input (cruzeta em botões, num eixo «hat» ou em dois eixos). |
+| `superpilotos2.html` / `superpilotos2.js` | Super Pilotos 2: cópia do Super Pilotos com os carros em pixel art (`superpilotos2/f1.png`). Só usa `fim.js`. |
+| `damas.html` / `damas.js` | Damas clássicas (regras portuguesas) contra o Duarte. Não usa `cartas.js`; só `fim.js`. |
+| `sudoku.html` / `sudoku.js` | Sudoku 9×9 com três níveis e lista dos números possíveis. Só usa `fim.js`. |
+| `tanques.html` / `tanques.js` | Tanques: batalha de tanques 2 contra 2 vista de cima, em `<canvas>`, com armas especiais em caixas. Só usa `fim.js`. |
+| `jetpack.html` / `jetpack.js` | Jetpack: atravessar grutas a voar com um só botão, vista de lado em `<canvas>`. Só usa `fim.js`. |
+| `comando.js` | Comando de jogos (Gamepad API) para o Rally, o Contramão, o Downforce, os Super Pilotos, os Tanques, o Jetpack e o Torniquete: transforma o comando em eventos de teclado (setas e espaço). Carrega-se depois do script do jogo; os botões de cada jogo vêm de `<body data-comando="…">`. Suporta X-input e D-input (cruzeta em botões, num eixo «hat» ou em dois eixos). |
 | `cartas/*.svg` | 52 cartas (*Vector Playing Cards* de Byron Knoll, domínio público). Nome: `<valor>_of_<naipe>.svg`. |
 | `baraja/*.png` | Baralha espanhola de 40 cartas + `reverso.png` (Basquetteur, Wikimedia Commons, **CC BY-SA 3.0**: manter a atribuição em `baraja/CREDITOS.txt` e nas regras do jogo). Nome: `<valor>_de_<palo>.png`, palos `oros`, `copas`, `espadas`, `bastos`. Só o Cinquillo a usa, com a classe `.carta.es`. |
 
@@ -74,12 +79,14 @@ A IA usa só informação que um jogador atento teria (cartas jogadas, perguntas
 - **Há sempre caminho**: fila sim, fila não (um passo vazio entre filas); há sempre uma faixa livre em cada fila, e essa fica no máximo ao lado de uma que estava livre na fila anterior (no máximo 2, 3 ou 4 carros por fila, com 3, 4 ou 6 faixas). A simulação em Node com um jogador perfeito nunca pode bater.
 - **Objetivo: metros.** Cada passo vale `METROS_PASSO` (10 m); `metros()` dá o total e o recorde fica em `localStorage` (`contramao-v1`, campo `metros`). `D.pontos` conta só os carros evitados, para a estatística do fim. 3 vidas.
 - **Metas e níveis**: de `SEG_NIVEL` (10) em 10 segundos aparece uma linha de meta ao fundo (`D.meta = { passo }`); o nível sobe quando ela chega ao passo 0. Cada nível encurta `intervalo()` e traz mais filas de dois.
+- **Atalho**: a tecla `1` chama `irParaNivel(10)` (só durante o jogo): estrada vazia já com as faixas do nível, sem meta (a faixa de abastecimento, se houver, mantém-se, e quem ia nela fica nela); metros, vidas, lasers e combustível ficam como estavam.
 - **Veículos** (`VEICULOS`, na interface): carro, mota e monster truck, escolhidos num diálogo ao abrir a página (e no botão «Veículo»). Só mudam o desenho, o timbre do motor e a animação de mudar de faixa (`desliza`, `inclina`: a mota deita-se); as regras e a velocidade são iguais. A escolha fica em `contramao-v1` (`veiculo`).
 - **Som** (Web Audio, sem ficheiros): motor sintetizado com dois osciladores (`TIMBRES`), que sobe de rotação ao longo de cada nível e cai na meta; efeitos de choque, laser e nível. Só arranca depois de um gesto do utilizador; o botão 🔊 guarda a preferência (`som`).
 - **Velocidade**: não há mudanças; o carro vai sempre à velocidade máxima do nível (`intervalo()`: 360 ms por passo no nível 1, menos 13 ms por nível, mínimo 135 ms).
-- **Laser** (`disparar()`, barra de espaços): 3 por jogo (`LASERS`). Destrói o carro mais próximo na faixa do jogador (passo ≥ 1) e conta-o como evitado; sem alvo não dispara nem gasta.
+- **Laser** (`disparar()`, barra de espaços): 3 no máximo (`LASERS`); voltam um a um na faixa de abastecimento (`CARGA_LASER` por passo, fração em `D.cargaLaser`: os 3 exigem pelo menos 85 % da faixa, 14 dos 16 passos). Destrói o carro mais próximo na faixa do jogador (passo ≥ 1) e conta-o como evitado; sem alvo não dispara nem gasta.
 - **Combustível** (`D.combustivel`, 0–100): gasta `CONSUMO` por passo; a zero custa uma vida e volta a 50. De 60 a 90 passos depois de acabar a anterior aparece uma **faixa de abastecimento** (`D.desvio = { lado, de, ate }`, em passos até ao jogador) do lado esquerdo (faixa -1) ou direito (faixa 3), com `COMP_DESVIO` passos: lá dentro não há carros e o depósito ganha `CARGA` por passo. Só se entra enquanto está ao lado (`desvioAberto()`); quem ainda lá estiver quando acaba, bate.
 - **Desenho**: posições laterais em unidades de faixa (`u` = 0 é o meio da faixa 0); `xDe(g, u, z)` converte para o ecrã. A vista centra-se e encolhe sozinha para caber tudo (`nVista`, `abre`).
+- **Câmara**: as setas para cima/baixo do teclado aproximam e afastam (`zoomAlvo`, 0,6–1,6, guardado em `contramao-v1`, campo `zoom`); `geo()` multiplica a largura da faixa por `zoom` e, quando a estrada deixa de caber, a vista segue o carro sem passar das bermas. As setas simuladas pelo `comando.js` são ignoradas (`isTrusted`), para a alavanca não mexer na câmara. `&zoom=Z` no modo demo.
 - **Curvas**: são só do desenho. `curvatura(distância)` é somada duas vezes ao longo da distância (`calcularCurvas`) e `desvio(z)` dá o deslocamento lateral da estrada; as regras não mudam com a curva.
 - A interface interpola os carros entre passos (distância desenhada = `passo` − fração do passo) com perspetiva `1 / (1 + K·z)`. `contramao.html?demo=1&t=N` joga sozinho e adianta N passos.
 
@@ -119,6 +126,56 @@ A IA usa só informação que um jogador atento teria (cartas jogadas, perguntas
   ```
 - Desfazer (`historia`, fotografias), recomeçar, níveis que se abrem um a um, recorde por nível e ★ quando se iguala o mínimo, em `localStorage` (`torniquete-v1`: `melhor`, `nivel`).
 - Controlos: setas/WASD, espaço ou Tab troca de miúdo, Z desfaz, R recomeça; no telemóvel, deslizar no jardim, tocar numa casa vizinha ou num miúdo, e a cruz de botões por baixo do jardim. `torniquete.html?n=N&mov=…&toque=1` abre o nível N, faz os movimentos dados e mostra os botões de toque (para capturas).
+## Super Pilotos 2 (ação e desporto)
+
+- Página nova pedida pelo utilizador: o mesmo jogo dos Super Pilotos (motor igual, copiado para `superpilotos2.js`), só com os carros em **pixel art**. Recorde e grelha em `superpilotos2-v1`.
+- `superpilotos2/f1.png`: o F1 (`race.glb`) do *Car Kit* da Kenney (CC0; crédito em `superpilotos2/CREDITOS.txt` e no rodapé do `index.html`), desenhado de trás numa folha de 5 colunas (−16°, −8°, 0°, 8°, 16°; o negativo vira o nariz para a direita) × 2 linhas (equipa azul, rosa), 64×44 px cada, com contorno escuro de 1 px.
+- A folha foi gerada fora do jogo: WebGL no Chrome headless, câmara ortográfica por trás com 20° de picada, luz em 4 degraus, tamanho pequeno sem antialiasing; as cores das equipas trocam o tom dos píxeis vermelhos da paleta. O kit (`kenney_car-kit/`) não entra no repositório.
+- `superpilotos2/pecas.png` (posições em `PECAS`, desenho com `peca()`): o cone substitui o desenho da pedra (no motor continua a ser `pedra`; o aviso diz «Um cone!»), a caixa da Kenney com um «?» de 5×7 píxeis e um brilho de cor substitui o cubo da caixa surpresa, e há peças soltas. Mesmo tamanho de píxel que o carro (26 px por unidade do modelo; o cone a 52, as peças a 17).
+- **Peças a voar** (só na interface, `pecas`, `soltarPecas`, `moverPecas`): um laser num carro solta 3 peças, um míssil 7 (com a porta e o spoiler na cor da equipa), e o cone atingido pelo laser voa (`cone_voa`). Saltam, ressaltam no chão e desaparecem em `VIDA_PECA` s. `&pecas=1` no modo demo solta-as no carro à frente, para capturas.
+- `carro()` escolhe a coluna por `vira` (mudança de faixa e curva), pinta o número numa placa branca com algarismos de 3×5 píxeis (`sprite()`, guardado em cache por equipa, coluna e número) e amplia com `imageSmoothingEnabled = false`. Não ler píxeis da imagem: em `file://` o canvas fica «contaminado».
+
+## Damas (tabuleiro)
+
+- Estado no global `T`; mesma divisão motor/interface. Simula-se em Node com `novaPartida()`, `escolherJogada(nivel, limiteMs)` e `jogar(j)` até `T.fim`.
+- **Regras** (damas clássicas portuguesas; fonte: «Portugal Classical Draughts Rules» da IDF, idf64.org): 8×8, casa escura no canto inferior direito, 12 peças por jogador nas casas escuras, jogam primeiro as brancas. O peão anda e captura **só para a frente**; a dama corre a diagonal toda e, depois de capturar, para em qualquer casa livre a seguir. Captura obrigatória com **lei da quantidade** (mais peças) e, em igualdade, **lei da qualidade** (mais damas). As peças capturadas só saem no fim do lance e nenhuma se salta duas vezes. O peão só passa a dama se acabar o lance na última fila.
+- **Empates**: 20 lances de dama de cada jogador sem capturas nem peões movidos (`T.semProgresso` ≥ 40) ou 3 damas contra 1, com uma na diagonal principal, sem vitória em 12 lances (`T.final3`). Perde quem fica sem peças ou sem jogadas.
+- **Tabuleiro**: `T.tab` com 64 casas (índice = fila × 8 + coluna, fila 0 do lado das pretas); 1/2 = peão/dama brancos, −1/−2 pretos. As casas escuras são as de `fila + coluna` par. Cor: 1 brancas, −1 pretas (`T.vez`, `T.humano`).
+- **Jogada** = `{ de, para, caminho, capturas }`: `caminho` são as casas onde a peça pousa, `capturas` as peças saltadas, pela mesma ordem. `jogadasLegais()` já aplica as duas leis; `T.legais` guarda as de quem tem a vez.
+- **IA** (`escolherJogada`): minimax com cortes alfa-beta, sem parar a meio de trocas. Três níveis (`NIVEIS`): Fácil (2 lances, ruído e 20 % de jogadas ao acaso), Médio (4 lances), Difícil (aprofundamento iterativo até 700 ms).
+- **Interface**: as peças são elementos numa camada por cima da grelha, posicionados com `transform` (a animação é a transição); classes com prefixo `dm-`. O jogador vê sempre as suas peças em baixo: com as pretas, `vista()` roda o tabuleiro meia volta. Numa captura múltipla toca-se casa a casa (`sel.caminho`); tocar numa peça que não pode jogar explica a regra (`explicar`).
+- As cores trocam de partida para partida; ganha o jogo quem chega a 3 partidas. Tudo guardado em `localStorage` (`damas-v1`: resultado, nível e a partida a meio). `damas.html?demo=N` adianta N lances.
+
+## Sudoku (tabuleiro)
+
+- Pedido pelo utilizador: níveis Fácil, Médio e Difícil, e **ao escolher uma casa vazia aparece em baixo a lista dos números que lá cabem** (`#numeros`, só os que não repetem na fila, coluna ou quadrado). Estado no global `U`; casas 0–80 (fila × 9 + coluna), 0 = vazia.
+- **Gerador** (`gerar(nivel)`): grelha cheia ao acaso e depois tira casas por ordem aleatória enquanto a solução for **única** (`contarSolucoes`). `NIVEIS`: Fácil 40 pistas e Médio 31, ambos resolúveis só com «casa com um só número» e «número com uma só casa» (`resolveSimples`); Difícil ~24 pistas e tem de precisar de mais do que isso. Demora poucos milissegundos.
+- `escrever(c, n)` só aceita números possíveis (um número pode caber e estar errado; não se marcam erros). `ajudar(c)` põe o número certo (na casa escolhida, ou na primeira errada/vazia) e conta em `U.pistasUsadas`; só sem ajudas o tempo conta para o recorde.
+- Classes com prefixo `sd-`. Teclado: setas, algarismos, Backspace, Esc. O relógio para com a página escondida ou um diálogo aberto.
+- Partida a meio e melhor tempo por nível em `localStorage` (`sudoku-v1`: `partida`, `melhor`). `sudoku.html?demo=N&nivel=L&sel=C` preenche N casas certas e escolhe a casa C, para capturas.
+
+## Tanques (ação e desporto)
+
+- Pedido pelo utilizador: batalha 2 contra 2 vista de cima. Estado no global `T`; motor a passo fixo (`DT` = 1/60 s) com `passo(cmd)`, `cmd = { roda, anda, fogo }`. Simula-se em Node com `novaPartida({ humano: false })` (chamar `novaRonda()` quando `T.fimRonda` e a partida ainda não acabou).
+- **Tanques** (`TANQUES`): equipa 0 (azul) — Noah (o jogador, id 0) e Duarte; equipa 1 (rosa) — Isabel e Madalena (nomes femininos: campo `fem`, artigos `a`/`A`).
+- **Condução** (pedida assim): esquerda/direita rodam o tanque no mesmo sítio e é isso que aponta o canhão (não há torre independente); cima/baixo andam para a frente e para trás. Espaço dispara (pode ficar carregado).
+- **Campo** de 1000×600 com muros retangulares (`MAPAS`: Praça, Corredores, Ilhas, todos simétricos; muda a cada ronda). Em ecrãs ao alto o mundo é rodado 90°, como no Rally. Tanques são círculos de raio `RAIO`; `separar()` tira-os dos muros, uns dos outros e de fora do campo.
+- **Armas**: a básica é o `missil` (vai a direito, não acaba). As especiais (`ARMAS`) vêm em caixas (`T.caixas`, no máximo `MAX_CAIXAS`, uma nova de `TEMPO_CAIXA` em `TEMPO_CAIXA` segundos) e trocam a que se tinha: `triplo` (3 em leque), `ricochete` (ressalta 3 vezes), `teleguiado` (persegue o inimigo mais próximo) e `mina` (fica atrás do tanque, arma-se passado `ARMAR_MINA` e rebenta com inimigos perto; um tiro inimigo desfaz-a). Enquanto houver munição especial, é ela que dispara. **Não há fogo amigo**: tiros e minas ignoram a própria equipa.
+- **Rondas**: ganha a ronda a equipa que destrói os dois tanques da outra; ganha o jogo quem chega a `RONDAS_META` (3). Depois de `TEMPO_MAX` segundos todos perdem vida (`DESGASTE`), para a ronda acabar sempre. Se os últimos caírem no mesmo passo é empate e a ronda não conta.
+- **Automáticos** (`pilotar`): procuram caminho numa grelha de `CEL` px (`caminho`, largura primeiro; minas inimigas contam como muros), vão buscar caixas quando não têm arma, e em linha de vista apontam com erro (`ia.erro`) e disparam mais devagar do que o jogador (`ia.tReacao`). O dano e estes atrasos foram afinados para as rondas entre automáticos durarem ~25 s e as equipas ganharem ~50 % cada.
+- `T.eventos` guarda o que aconteceu no passo (tiro, impacto, explosão, apanha, destruído); a interface lê-os para as partículas, os sons e os avisos, e esvazia a lista.
+- Rondas em curso em `localStorage` (`tanques-v1`, campo `jogos`, mais `som`, `vitorias`, `derrotas`). `tanques.html?demo=1&t=S&mapa=N&arma=nome` põe os quatro em automático, adianta S segundos e escolhe o campo.
+
+## Jetpack (ação e desporto)
+
+- Pedido pelo utilizador: um explorador com jetpack atravessa grutas só com a barra de espaços. Estado no global `J`; motor a passo fixo (`DT` = 1/120 s) com `passo(carregado)`. Simula-se em Node com `novoMundo(i, { humano: false })` (usa `pilotar()`; chamar `renascer()` quando `J.morto`).
+- **Física** (pedida assim): com o botão em baixo o jetpack empurra para cima (`IMPULSO`) e para a frente (`ACEL`, até `V_FRENTE`); ao largar, a gravidade puxa para baixo e a velocidade para a frente vai-se perdendo (`ARRASTO`; no chão `ATRITO`).
+- **Grutas** (`MUNDOS`: Cristal, Lava, Gelada; cada vez mais compridas e apertadas), geradas com semente (`gerar`), por isso são sempre iguais. Teto e chão são listas de alturas de `PASSO_X` em `PASSO_X` px (`teto(x)`, `chao(x)`). **Tocar no teto ou no chão custa uma vida** (pedido do utilizador; folga de `TOQUE` px). Só é seguro o chão onde se parte ou renasce (`J.pousado`), até levantar voo.
+- **Perigos** (custam uma vida): `espinhos` (triângulos no teto e no chão, sempre com pelo menos 140 px livres), `lagos` (troço de chão plano; lava ou água gelada conforme o tema) e `morcegos` (sobem e descem no mesmo x). `corredor(x, margem)` dá a faixa livre de uma coluna.
+- **Lanternas** (`J.postos`): quem perde uma vida renasce pousado na última alcançada (`J.posto`) e a interface espera pelo botão. 3 vidas por gruta. A partida é parada no chão: o tempo só conta depois do primeiro toque (`J.partiu`).
+- **Gemas** (`J.gemas`): só para a pontuação. A saída fica a `CHEGADA` px do fim (`J.fim = 'ganhou'`).
+- Vista: a gruta enche a altura da janela; em ecrãs estreitos encolhe para se verem pelo menos 540 px. O botão é espaço, seta para cima, toque/clique no canvas ou qualquer botão do comando.
+- Melhor tempo e gemas por gruta em `localStorage` (`jetpack-v1`: `melhor`, `gemas`, `mundo`, `som`). `jetpack.html?demo=1&m=N&t=S` voa sozinho na gruta N e adianta S segundos.
 
 ## Interface e estilo
 
@@ -128,7 +185,7 @@ A IA usa só informação que um jogador atento teria (cartas jogadas, perguntas
 - **Telemóvel** (`max-width: 620px`): barra do topo numa linha com textos curtos (`.t-curto`/`.t-longo`), cartas maiores e mão em grelha com **duas filas quando há mais de 6 cartas** (o número de colunas vem de regras `:has(> :last-child:nth-child(n))`).
 - As cartas escurecidas usam `filter`, que cria contexto de empilhamento: por isso todas as cartas da mão têm `position: relative` e as jogáveis `z-index: 1` (em telemóvel sem `z-index`, para a fila de cima não tapar a de baixo).
 - Efeitos de `:hover` ficam dentro de `@media (hover: hover)`, para não ficarem presos depois de um toque.
-- Resultados em curso guardados em `localStorage` (`sueca-v1`, `bisca-v1`, `copas-v1`, `cinquillo-v1`); o Peixinho não guarda nada.
+- Resultados em curso guardados em `localStorage` (`sueca-v1`, `bisca-v1`, `copas-v1`, `cinquillo-v1`, `damas-v1`, `sudoku-v1`); o Peixinho não guarda nada.
 - **Nomes de classes**: o `style.css` é único e partilhado, por isso uma classe nova pode colidir com uma antiga sem dar por isso (`.ultima` do diálogo da última vaza deu margem a uma casa do tabuleiro do Cinquillo). Antes de criar uma classe genérica, procurar o nome no `style.css`.
 - `classList.toggle(nome, valor)` com `valor` `undefined` alterna a classe em vez de a tirar: passar sempre um booleano (`Boolean(...)`).
 
@@ -145,5 +202,5 @@ Não há testes automáticos. Antes de dar uma alteração por feita:
 ## Publicar
 
 - Só fazer `git commit` e `git push` quando o utilizador pedir. O site atualiza-se sozinho um a dois minutos depois do push.
-- O GitHub Pages manda os browsers guardarem os ficheiros 10 minutos. **Sempre que mudar CSS ou JS, subir o número de versão** em todas as ligações (`style.css?v=N`, `*.js?v=N`) de todos os ficheiros HTML; a versão atual é `v=22` (salto de 19 para 22 porque outra sessão já usava a 21).
+- O GitHub Pages manda os browsers guardarem os ficheiros 10 minutos. **Sempre que mudar CSS ou JS, subir o número de versão** em todas as ligações (`style.css?v=N`, `*.js?v=N`) de todos os ficheiros HTML; a versão atual é `v=27`.
 - Os commits usam o email `noreply` do GitHub (configuração local do repositório), para não expor o email pessoal.

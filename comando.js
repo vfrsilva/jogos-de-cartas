@@ -13,7 +13,9 @@
      contramao  — qualquer botão dispara o laser
      downforce  — gatilhos (e dois botões da frente) mudam a mudança
      superpilotos — qualquer botão dispara o laser
-     torniquete — os botões da frente trocam de miúdo */
+     torniquete — os botões da frente trocam de miúdo
+     tanques    — qualquer botão dispara
+     jetpack    — qualquer botão liga o jetpack */
 
 // As 8 posições de uma cruzeta que vem num só eixo («hat»), de cima no sentido dos ponteiros.
 const CRUZETA_EIXO = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
@@ -24,6 +26,8 @@ const BOTOES = {
   downforce: { ArrowUp: [0, 3, 5, 7], ArrowDown: [1, 2, 4, 6] },
   superpilotos: { ' ': [0, 1, 2, 3, 4, 5, 6, 7] },
   torniquete: { ' ': [0, 1, 2, 3] },
+  tanques: { ' ': [0, 1, 2, 3, 4, 5, 6, 7] },
+  jetpack: { ' ': [0, 1, 2, 3, 4, 5, 6, 7] },
 };
 
 /** Estado das teclas que o comando está a «carregar»: { ArrowLeft, ArrowRight, ArrowUp, ArrowDown, ' ' }.
