@@ -12,7 +12,8 @@
      rally      — botões de baixo/gatilho direito aceleram, os outros travam
      contramao  — qualquer botão dispara o laser
      downforce  — gatilhos (e dois botões da frente) mudam a mudança
-     superpilotos — qualquer botão dispara o laser */
+     superpilotos — qualquer botão dispara o laser
+     torniquete — os botões da frente trocam de miúdo */
 
 // As 8 posições de uma cruzeta que vem num só eixo («hat»), de cima no sentido dos ponteiros.
 const CRUZETA_EIXO = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
@@ -22,6 +23,7 @@ const BOTOES = {
   contramao: { ' ': [0, 1, 2, 3, 4, 5, 6, 7] },
   downforce: { ArrowUp: [0, 3, 5, 7], ArrowDown: [1, 2, 4, 6] },
   superpilotos: { ' ': [0, 1, 2, 3, 4, 5, 6, 7] },
+  torniquete: { ' ': [0, 1, 2, 3] },
 };
 
 /** Estado das teclas que o comando está a «carregar»: { ArrowLeft, ArrowRight, ArrowUp, ArrowDown, ' ' }.

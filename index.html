@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#06170f">
 <title>Jogos</title>
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=22">
 </head>
 <body class="painel">
 
@@ -203,6 +203,34 @@
   </a>
 </div>
 
+<h2 class="seccao">Quebra-cabeças</h2>
+<div class="jogos-lista poucos">
+  <a class="jogo torniquete-t" href="torniquete.html">
+    <span class="leque" aria-hidden="true">
+      <svg class="pista-mini" viewBox="0 0 200 120">
+        <path d="M10 10h180v100H10z" fill="#1d5a2c"/>
+        <path d="M30 30h140v60H30z" fill="#e2d1ab"/>
+        <path d="M30 30h140v60H30z" fill="none" stroke="rgba(110,86,50,.35)" stroke-dasharray="20 0"/>
+        <path d="M50 30v60M70 30v60M90 30v60M110 30v60M130 30v60M150 30v60M30 50h140M30 70h140" stroke="rgba(110,86,50,.25)"/>
+        <path d="M110 50h20v40h-20z" fill="#1f6fb2"/><path d="M114 62q4-3 8 0t8 0M114 78q4-3 8 0t8 0" stroke="#bfe6ff" stroke-width="1.6" fill="none"/>
+        <rect x="72" y="52" width="16" height="16" rx="2" fill="#c98b45" stroke="#6b3f14" stroke-width="1.6"/><path d="M75 55l10 10M85 55l-10 10" stroke="#6b3f14" stroke-width="1.2"/>
+        <rect x="96" y="27" width="8" height="26" rx="3" fill="#e0414e" stroke="#5c0d16" stroke-width="1.4"/>
+        <rect x="100" y="56" width="26" height="8" rx="3" fill="#e0414e" stroke="#5c0d16" stroke-width="1.4" transform="rotate(0)"/>
+        <circle cx="100" cy="60" r="6" fill="#c9d0d6" stroke="#2d343c" stroke-width="1.6"/>
+        <rect x="152" y="72" width="16" height="16" rx="2" fill="#3b2a12" stroke="#f2c94c" stroke-width="2"/><path d="M155 76h10M156 80h8M157 84h6" stroke="#c8a060" stroke-width="2"/>
+        <circle cx="50" cy="80" r="8" fill="#f3c9a0" stroke="#50281499"/><path d="M42 80a8 8 0 0 1 16 0z" fill="#3a86ff"/>
+      </svg>
+    </span>
+    <span class="info">
+      <h2>Torniquete</h2>
+      <span class="chips"><i>1 ou 2 miúdos</i><i>12 níveis</i><i>lógica</i></span>
+      <p>Empurra caixas para os lagos e roda os torniquetes até chegares à saída. Pensa antes de empurrar!</p>
+      <span class="guardado" id="res-torniquete"></span>
+      <span class="jogar">Jogar ›</span>
+    </span>
+  </a>
+</div>
+
 </main>
 
 <footer class="rodape">Sem anúncios · funciona sem internet · cartas de Byron Knoll (domínio público) e baralha espanhola de Basquetteur (CC BY-SA 3.0)</footer>
@@ -227,6 +255,9 @@
   if (df && df.melhor > 0) document.getElementById('res-downforce').textContent = `Recorde: ${Math.floor(df.melhor / 60)}:${(df.melhor % 60).toFixed(1).padStart(4, '0')}`;
   const sp = guardado('superpilotos-v1');
   if (sp && sp.melhor > 0) document.getElementById('res-superpilotos').textContent = `Recorde: ${Math.floor(sp.melhor / 60)}:${(sp.melhor % 60).toFixed(1).padStart(4, '0')}`;
+  const tq = guardado('torniquete-v1');
+  const tqFeitos = Object.keys((tq && tq.melhor) || {}).length;
+  if (tqFeitos) document.getElementById('res-torniquete').textContent = `${tqFeitos} de 12 níveis resolvidos`;
   const bj = guardado('blackjack-v1');
   if (bj && Array.isArray(bj.saldos) && bj.ronda > 0) mostrar('res-blackjack', `ronda ${(bj.ronda | 0) + 1} · tens ${bj.saldos[0] | 0} pontos`);
 </script>

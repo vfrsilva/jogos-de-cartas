@@ -16,6 +16,7 @@
   --contramao: #ff8fb1;
   --downforce: #ffd23f;
   --superpilotos: #6fd3ff;
+  --torniquete: #ff6b6b;
   --carta-fundo: #fffdf8;
   --tom: var(--ouro);
   --serifa: Georgia, "Times New Roman", serif;
@@ -677,6 +678,7 @@ body.painel {
 .jogo.contramao-t { --tom: var(--contramao); }
 .jogo.downforce-t { --tom: var(--downforce); }
 .jogo.superpilotos-t { --tom: var(--superpilotos); }
+.jogo.torniquete-t { --tom: var(--torniquete); }
 .jogo:hover {
   transform: translateY(-6px);
   border-color: var(--tom);
@@ -1459,4 +1461,97 @@ body.painel {
 @media (max-width: 620px) {
   .veiculos .circuito b { font-size: 15px; }
   .veiculos .circuito small { font-size: 11px; }
+}
+
+/* ---------- Torniquete (quebra-cabeças) ---------- */
+.torniquete { --tom: var(--torniquete); background: #10331f; }
+.torniquete .recinto canvas { touch-action: none; }
+.tq-painel {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  max-width: calc(100% - 16px);
+  pointer-events: none;
+}
+.tq-titulo {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 4px 14px;
+  border: 1px solid color-mix(in srgb, var(--tom) 45%, transparent);
+  border-radius: 12px;
+  background: rgba(6, 18, 10, .72);
+  backdrop-filter: blur(6px);
+  text-align: center;
+}
+.tq-titulo b { font: 700 18px/1.2 var(--serifa); color: var(--texto); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tq-titulo small { font-size: 12px; color: var(--texto-suave); white-space: nowrap; }
+.tq-titulo #hud-quem { font-weight: 700; }
+
+/* Comandos de toque: por baixo do jardim, só em ecrãs táteis. */
+.tq-comandos { display: none; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 18px max(12px, env(safe-area-inset-bottom)); }
+@media (pointer: coarse) { .tq-comandos { display: flex; } }
+.tq-toque .tq-comandos { display: flex; }
+.tq-cruz { display: grid; grid-template-columns: repeat(3, 58px); grid-template-rows: repeat(3, 50px); gap: 4px; }
+.tq-cruz button, .tq-extra button {
+  border: 2px solid rgba(255, 255, 255, .45);
+  border-radius: 14px;
+  background: rgba(6, 18, 10, .6);
+  font-size: 22px;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.tq-cruz [data-dir="N"] { grid-area: 1 / 2; }
+.tq-cruz [data-dir="O"] { grid-area: 2 / 1; }
+.tq-cruz [data-dir="E"] { grid-area: 2 / 3; }
+.tq-cruz [data-dir="S"] { grid-area: 3 / 2; }
+.tq-cruz button.ativo { background: color-mix(in srgb, var(--tom) 70%, transparent); border-color: #fff; }
+.tq-extra { display: flex; flex-direction: column; gap: 10px; }
+.tq-extra button { min-width: 120px; padding: 12px 14px; font-size: 17px; font-weight: 700; }
+.tq-extra .tq-trocar { border-color: var(--tom); color: var(--tom); }
+.tq-extra button:disabled { opacity: .35; }
+.tq-extra button[hidden] { display: none; }
+
+/* Escolha do nível. */
+#dlg-niveis { --tom: var(--torniquete); width: min(620px, calc(100vw - 24px)); }
+.tq-niveis { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.tq-nivel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 6px;
+  border: 1.5px solid var(--linha);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .05);
+  transition: border-color .15s, background .15s, transform .15s;
+}
+.tq-nivel b { font: 700 24px/1.1 var(--serifa); color: var(--tom); }
+.tq-nivel small { font-size: 13px; text-align: center; }
+.tq-nivel em { font-size: 12px; font-style: normal; color: var(--texto-suave); }
+.tq-nivel.feito em { color: #9be7a1; }
+.tq-nivel.perfeito em { color: var(--ouro); }
+.tq-nivel.atual { border-color: var(--tom); background: color-mix(in srgb, var(--tom) 14%, transparent); }
+.tq-nivel:disabled { opacity: .4; cursor: default; }
+.tq-nivel:active:not(:disabled) { transform: scale(.97); }
+@media (hover: hover) { .tq-nivel:hover:not(:disabled) { border-color: var(--tom); } }
+
+@media (max-width: 620px) {
+  .tq-painel { top: 6px; gap: 4px; }
+  .tq-titulo { padding: 3px 9px; }
+  .tq-titulo b { font-size: 15px; }
+  .tq-titulo small { font-size: 11px; }
+  .tq-niveis { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .tq-nivel { padding: 8px 4px; }
+  .tq-nivel small { font-size: 11px; }
+  .tq-nivel em { font-size: 11px; }
+}
+@media (max-height: 600px) and (pointer: coarse) {
+  .tq-cruz { grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(3, 42px); }
+  .tq-extra button { padding: 9px 12px; font-size: 15px; }
 }

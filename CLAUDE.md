@@ -1,6 +1,6 @@
 # Jogos
 
-Web app estática com jogos de cartas portugueses (Sueca, Bisca dos Três, Copas, Peixinho, Blackjack), o Cinquillo com baralha espanhola e jogos de ação e desporto (Rally, Contramão, Downforce, Super Pilotos by Noah).
+Web app estática com jogos de cartas portugueses (Sueca, Bisca dos Três, Copas, Peixinho, Blackjack), o Cinquillo com baralha espanhola, jogos de ação e desporto (Rally, Contramão, Downforce, Super Pilotos by Noah) e o quebra-cabeças Torniquete.
 Publicada em https://vfrsilva.github.io/jogos-de-cartas/ (GitHub Pages, repositório `vfrsilva/jogos-de-cartas`, ramo `main`, raiz).
 
 ## Princípios
@@ -8,7 +8,6 @@ Publicada em https://vfrsilva.github.io/jogos-de-cartas/ (GitHub Pages, reposit�
 - **Sem anúncios, sem rastreio, sem pedidos externos.** Tudo o que a página usa está no repositório.
 - **Sem build nem dependências.** HTML, CSS e JavaScript simples; abre-se com duplo clique em `index.html` (`file://`), por isso não usar módulos ES, `fetch` de ficheiros locais nem nada que exija servidor.
 - **Tudo em português de Portugal**: interface, nomes de variáveis e funções, comentários e mensagens de commit.
-- **Não recriar jogos comerciais.** Só jogos tradicionais de domínio público, com regras e aspeto próprios.
 
 ## Estrutura
 
@@ -24,7 +23,8 @@ Publicada em https://vfrsilva.github.io/jogos-de-cartas/ (GitHub Pages, reposit�
 | `contramao.html` / `contramao.js` | Contramão: desviar dos carros que vêm de frente, em `<canvas>`. Só usa `fim.js`. |
 | `downforce.html` / `downforce.js` | Downforce: corrida em circuito fechado com a estrada em perspetiva do Contramão. Só usa `fim.js`. |
 | `superpilotos.html` / `superpilotos.js` | Super Pilotos by Noah: cópia do Downforce com 12 pilotos em duas equipas, obstáculos, lasers e gasolina. Só usa `fim.js`. |
-| `comando.js` | Comando de jogos (Gamepad API) para o Rally, o Contramão, o Downforce e os Super Pilotos: transforma o comando em eventos de teclado (setas e espaço). Carrega-se depois do script do jogo; os botões de cada jogo vêm de `<body data-comando="…">`. Suporta X-input e D-input (cruzeta em botões, num eixo «hat» ou em dois eixos). |
+| `torniquete.html` / `torniquete.js` | Torniquete: quebra-cabeças numa grelha em `<canvas>` (caixas, lagos, torniquetes). Só usa `fim.js`. |
+| `comando.js` | Comando de jogos (Gamepad API) para o Rally, o Contramão, o Downforce, os Super Pilotos e o Torniquete: transforma o comando em eventos de teclado (setas e espaço). Carrega-se depois do script do jogo; os botões de cada jogo vêm de `<body data-comando="…">`. Suporta X-input e D-input (cruzeta em botões, num eixo «hat» ou em dois eixos). |
 | `cartas/*.svg` | 52 cartas (*Vector Playing Cards* de Byron Knoll, domínio público). Nome: `<valor>_of_<naipe>.svg`. |
 | `baraja/*.png` | Baralha espanhola de 40 cartas + `reverso.png` (Basquetteur, Wikimedia Commons, **CC BY-SA 3.0**: manter a atribuição em `baraja/CREDITOS.txt` e nas regras do jogo). Nome: `<valor>_de_<palo>.png`, palos `oros`, `copas`, `espadas`, `bastos`. Só o Cinquillo a usa, com a classe `.carta.es`. |
 
@@ -108,6 +108,18 @@ A IA usa só informação que um jogador atento teria (cartas jogadas, perguntas
 - As distâncias entre carros usam `adiante()` (posição na volta), por isso um carro dobrado também estorva.
 - No fim, cada lugar dá pontos à equipa (12 ao primeiro … 1 ao último; `pontosEquipas()`). Recorde em `localStorage` (`superpilotos-v1`). `superpilotos.html?demo=1&t=S` como no Downforce.
 
+## Torniquete (quebra-cabeças)
+
+- Pedido como «uma versão do Kwirk / Puzzle Boy»: mesma família de mecânicas, mas nome, níveis, personagens e aspeto próprios. Estado no global `T`.
+- **Mapa** em cadeias: `#` sebe, `.` chão, `~` lago, `E` saída, `1`/`2` miúdos (Noah, Duarte), letras `a`–`z` caixas retangulares (casas com a mesma letra), `+` eixo de torniquete, `|`/`-` braços (pertencem ao eixo vizinho na mesma linha/coluna).
+- **Regras**: `mover(d)` com `d` em `N E S O`. Uma caixa empurra-se se todas as casas de destino estiverem livres (não pode ir para a saída); só entra num lago se ficar **toda** sobre lago, e então desaparece e o lago passa a chão (meio dentro e meio fora não pode). Um braço empurrado de lado roda o torniquete 90°; cada braço precisa da casa de destino livre (chão, sem lago nem saída) e do canto por onde passa livre; a casa para onde o miúdo vai tem de ficar livre depois de rodar (por isso uma cruz de 4 braços nunca roda). Com dois miúdos, ambos têm de sair; `trocar()` não conta como movimento.
+- **Níveis** (`NIVEIS`, 12): cada um tem `minimo`, a solução mais curta dada por `resolver(n)` (procura em largura). Ao mudar um nível, voltar a calcular e confirmar:
+  ```
+  node -e 'const J=require("./torniquete.js"); J.NIVEIS.forEach((n,i)=>{const r=J.resolver(i); if(!r||r.movimentos!==n.minimo) throw new Error("nível "+(i+1))})'
+  ```
+- Desfazer (`historia`, fotografias), recomeçar, níveis que se abrem um a um, recorde por nível e ★ quando se iguala o mínimo, em `localStorage` (`torniquete-v1`: `melhor`, `nivel`).
+- Controlos: setas/WASD, espaço ou Tab troca de miúdo, Z desfaz, R recomeça; no telemóvel, deslizar no jardim, tocar numa casa vizinha ou num miúdo, e a cruz de botões por baixo do jardim. `torniquete.html?n=N&mov=…&toque=1` abre o nível N, faz os movimentos dados e mostra os botões de toque (para capturas).
+
 ## Interface e estilo
 
 - Tema escuro de feltro verde, títulos em serifa dourada. Painéis «de vidro» com contorno luminoso: a cor vem da variável `--tom` (dourado por omissão; cada jogo/cartão pode mudá-la).
@@ -133,5 +145,5 @@ Não há testes automáticos. Antes de dar uma alteração por feita:
 ## Publicar
 
 - Só fazer `git commit` e `git push` quando o utilizador pedir. O site atualiza-se sozinho um a dois minutos depois do push.
-- O GitHub Pages manda os browsers guardarem os ficheiros 10 minutos. **Sempre que mudar CSS ou JS, subir o número de versão** em todas as ligações (`style.css?v=N`, `*.js?v=N`) de todos os ficheiros HTML; a versão atual é `v=19`.
+- O GitHub Pages manda os browsers guardarem os ficheiros 10 minutos. **Sempre que mudar CSS ou JS, subir o número de versão** em todas as ligações (`style.css?v=N`, `*.js?v=N`) de todos os ficheiros HTML; a versão atual é `v=22` (salto de 19 para 22 porque outra sessão já usava a 21).
 - Os commits usam o email `noreply` do GitHub (configuração local do repositório), para não expor o email pessoal.

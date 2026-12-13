@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06170f">
+<title>Torniquete</title>
+<link rel="stylesheet" href="style.css?v=22">
+</head>
+<body class="torniquete" data-comando="torniquete">
+
+<header class="barra">
+  <div class="marca"><a class="voltar" href="index.html" aria-label="Voltar à lista de jogos">‹<span class="t-longo"> Jogos</span></a><h1>Torniquete</h1></div>
+  <nav class="acoes">
+    <button type="button" id="btn-regras" aria-label="Regras"><span class="t-longo">Regras</span><span class="t-curto">?</span></button>
+    <button type="button" id="btn-niveis">Níveis</button>
+    <button type="button" class="tq-desfazer" aria-label="Desfazer o último movimento"><span class="t-longo">↶ Desfazer</span><span class="t-curto">↶</span></button>
+    <button type="button" id="btn-novo"><span class="t-longo">Recomeçar</span><span class="t-curto">↺</span></button>
+  </nav>
+</header>
+
+<main class="recinto">
+  <canvas id="tela" aria-label="Jardim visto de cima, com caixas, lagos, torniquetes e a saída"></canvas>
+
+  <div class="tq-painel" aria-live="polite">
+    <div class="hud-caixa"><span>Nível</span><b id="hud-nivel">1</b></div>
+    <div class="tq-titulo"><b id="hud-nome"></b><small id="hud-recorde"></small><small id="hud-quem" hidden></small></div>
+    <div class="hud-caixa"><span>Mov.</span><b id="hud-mov">0</b></div>
+  </div>
+</main>
+
+<div class="tq-comandos" aria-label="Comandos">
+  <div class="tq-cruz">
+    <button type="button" data-dir="N" aria-label="Para cima">▲</button>
+    <button type="button" data-dir="O" aria-label="Para a esquerda">◀</button>
+    <button type="button" data-dir="E" aria-label="Para a direita">▶</button>
+    <button type="button" data-dir="S" aria-label="Para baixo">▼</button>
+  </div>
+  <div class="tq-extra">
+    <button type="button" class="tq-trocar" hidden>Trocar</button>
+    <button type="button" class="tq-desfazer">↶ Desfazer</button>
+  </div>
+</div>
+
+<dialog id="dlg-fim"></dialog>
+
+<dialog id="dlg-niveis">
+  <h2>Escolhe o nível</h2>
+  <div class="tq-niveis" id="niveis"></div>
+  <p class="creditos">★ = resolvido com o mínimo de movimentos. Cada nível abre-se quando resolves o anterior.</p>
+  <form method="dialog"><button class="principal">Fechar</button></form>
+</dialog>
+
+<dialog id="dlg-regras">
+  <h2>Regras do Torniquete</h2>
+  <ul>
+    <li>Leva o miúdo até à <b>saída</b> (a escada dourada). Mexes-te com as <b>setas</b> (ou W A S D); no telemóvel, desliza o dedo no jardim ou usa os botões.</li>
+    <li>As <b>caixas</b> de madeira empurram-se, mas só se a casa do outro lado estiver livre. As caixas grandes ocupam várias casas e precisam de espaço para todas.</li>
+    <li>Não se pode andar nos <b>lagos</b>. Empurra uma caixa para dentro de um lago e ele fica tapado: passa a ser chão. A caixa tem de caber <b>toda</b> dentro do lago; meio dentro e meio fora não entra.</li>
+    <li>Os <b>torniquetes</b> (braços vermelhos à volta de um eixo) rodam quando empurras um braço de lado. Para rodar, os braços precisam de espaço: as casas por onde passam têm de estar livres, sem sebes, caixas nem outro miúdo.</li>
+    <li>Em alguns níveis há <b>dois miúdos</b>, o Noah (azul) e o Duarte (laranja). Os dois têm de chegar à saída. Troca de miúdo com o botão <b>Trocar</b>, a barra de espaços ou tocando nele.</li>
+    <li>Ficaste preso? <b>Desfazer</b> (tecla Z) volta um movimento atrás e <b>Recomeçar</b> (tecla R) repõe o nível.</li>
+    <li>Cada nível tem um <b>mínimo</b> de movimentos. Consegue-o e ganhas uma ★.</li>
+  </ul>
+  <form method="dialog"><button class="principal">Fechar</button></form>
+</dialog>
+
+<script src="fim.js?v=22"></script>
+<script src="torniquete.js?v=22"></script>
+<script src="comando.js?v=22"></script>
+</body>
+</html>
